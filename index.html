@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DUKAAdI — Votre boutique</title>
+  <meta name="description" content="DUKAAdI : des produits de qualité, choisis avec soin, livrés près de chez vous.">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-alt: #f6f7f9;
+      --text: #1c1f24;
+      --muted: #5f6672;
+      --accent: #0f766e;
+      --accent-dark: #0b5953;
+      --border: #e4e7ec;
+      --radius: 12px;
+      --max: 1100px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* En-tête */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .logo span { color: var(--accent); }
+
+    .nav ul {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav ul a {
+      color: var(--muted);
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav ul a:hover { color: var(--accent); }
+
+    /* Boutons */
+    .btn {
+      display: inline-block;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-weight: 600;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Bannière */
+    .hero {
+      padding: 110px 0 100px;
+      text-align: center;
+      background: linear-gradient(180deg, var(--bg-alt) 0%, var(--bg) 100%);
+    }
+
+    .hero .tag {
+      display: inline-block;
+      margin-bottom: 20px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #e6f3f2;
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      line-height: 1.15;
+      max-width: 780px;
+      margin: 0 auto 20px;
+    }
+
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 36px;
+    }
+
+    .hero .actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Sections */
+    section { padding: 90px 0; }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .section-title h2 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .section-title p { color: var(--muted); }
+
+    /* Services */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      padding: 30px 26px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .card .icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: #e6f3f2;
+      font-size: 1.5rem;
+      margin-bottom: 18px;
+    }
+
+    .card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+
+    .card p { color: var(--muted); font-size: 0.97rem; }
+
+    /* À propos */
+    .about { background: var(--bg-alt); }
+
+    .about-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .about h2 { font-size: 2rem; margin-bottom: 18px; }
+
+    .about p { color: var(--muted); margin-bottom: 16px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .stat {
+      padding: 28px;
+      border-radius: var(--radius);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 2rem;
+      color: var(--accent);
+    }
+
+    .stat span { color: var(--muted); font-size: 0.95rem; }
+
+    /* Contact */
+    .contact-box {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 50px 40px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .contact-list {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin: 30px 0 34px;
+      list-style: none;
+    }
+
+    .contact-list li { color: var(--muted); }
+
+    .contact-list strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    /* Pied de page */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    footer .container {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Mobile */
+    @media (max-width: 760px) {
+      .nav ul { display: none; }
+      .about-inner { grid-template-columns: 1fr; gap: 40px; }
+      section { padding: 70px 0; }
+      .hero { padding: 80px 0 70px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="logo">DUKA<span>AdI</span></a>
+      <nav aria-label="Navigation principale">
+        <ul>
+          <li><a href="#services">Nos services</a></li>
+          <li><a href="#a-propos">À propos</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Bannière + slogan -->
+    <section class="hero">
+      <div class="container">
+        <span class="tag">Bienvenue chez DUKAAdI</span>
+        <h1>Des produits de qualité, choisis pour vous.</h1>
+        <p>Découvrez une sélection soignée à prix justes, avec un service simple, rapide et proche de vous.</p>
+        <div class="actions">
+          <a href="#services" class="btn btn-primary">Découvrir la boutique</a>
+          <a href="#contact" class="btn btn-secondary">Nous contacter</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Présentation / services -->
+    <section id="services">
+      <div class="container">
+        <div class="section-title">
+          <h2>Pourquoi choisir DUKAAdI ?</h2>
+          <p>Tout ce qu'il faut pour faire vos achats en toute confiance.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <div class="icon" aria-hidden="true">🛍️</div>
+            <h3>Large sélection</h3>
+            <p>Des produits variés, sélectionnés avec soin pour répondre à vos besoins du quotidien.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true">💰</div>
+            <h3>Prix justes</h3>
+            <p>Des tarifs transparents et des offres régulières pour acheter malin.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true">🚚</div>
+            <h3>Livraison rapide</h3>
+            <p>Vos commandes préparées et livrées rapidement, là où vous en avez besoin.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true">🤝</div>
+            <h3>Service à l'écoute</h3>
+            <p>Une équipe disponible pour vous conseiller avant et après votre achat.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- À propos -->
+    <section id="a-propos" class="about">
+      <div class="container about-inner">
+        <div>
+          <h2>À propos de nous</h2>
+          <p>DUKAAdI est née d'une idée simple : rendre les bons produits accessibles à tous, sans compromis sur la qualité ni sur le service.</p>
+          <p>Chaque article est choisi avec attention, et chaque client est accueilli comme un voisin. Notre mission : vous faire gagner du temps et vous offrir une expérience d'achat agréable.</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong>100 %</strong><span>Produits vérifiés</span></div>
+          <div class="stat"><strong>7j/7</strong><span>À votre écoute</span></div>
+          <div class="stat"><strong>24–48 h</strong><span>Délai de livraison</span></div>
+          <div class="stat"><strong>★ 4,8</strong><span>Satisfaction client</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+      <div class="container">
+        <div class="contact-box">
+          <h2>Contactez-nous</h2>
+          <p style="color: var(--muted); margin-top: 10px;">Une question, une commande spéciale ? Écrivez-nous, nous répondons rapidement.</p>
+          <ul class="contact-list">
+            <li><strong>E-mail</strong>contact@dukaadi.com</li>
+            <li><strong>Téléphone</strong>+00 00 000 00 00</li>
+            <li><strong>Adresse</strong>Votre ville, votre pays</li>
+          </ul>
+          <a href="mailto:contact@dukaadi.com" class="btn btn-primary">Envoyer un message</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>© <span id="annee">2026</span> DUKAAdI. Tous droits réservés.</span>
+      <span>Fait avec soin.</span>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("annee").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
