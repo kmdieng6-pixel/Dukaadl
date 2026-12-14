@@ -252,6 +252,89 @@
       margin-bottom: 4px;
     }
 
+    /* Produits (chargés depuis Supabase) */
+    .produits { background: var(--bg); }
+
+    .produit {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .produit img,
+    .produit .placeholder {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: var(--bg-alt);
+    }
+
+    .produit .placeholder {
+      display: grid;
+      place-items: center;
+      font-size: 2.5rem;
+    }
+
+    .produit .infos { padding: 20px 22px 24px; }
+
+    .produit h3 { font-size: 1.1rem; margin-bottom: 6px; }
+
+    .produit p { color: var(--muted); font-size: 0.95rem; margin-bottom: 12px; }
+
+    .produit .prix { font-weight: 700; color: var(--accent); }
+
+    .etat {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 30px 0;
+    }
+
+    /* Formulaire de contact */
+    .form {
+      display: grid;
+      gap: 16px;
+      text-align: left;
+      margin-top: 30px;
+    }
+
+    .form label {
+      display: grid;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .form input,
+    .form textarea {
+      font: inherit;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .form input:focus,
+    .form textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: transparent;
+    }
+
+    .form textarea { min-height: 140px; resize: vertical; }
+
+    .form button { border: 0; cursor: pointer; font: inherit; font-weight: 600; justify-self: start; }
+
+    .form button:disabled { opacity: 0.6; cursor: wait; }
+
+    .form-statut { min-height: 1.6em; font-weight: 500; }
+    .form-statut.ok { color: var(--accent); }
+    .form-statut.erreur { color: #b42318; }
+
     /* Pied de page */
     footer {
       border-top: 1px solid var(--border);
@@ -283,6 +366,7 @@
       <a href="#" class="logo">DUKA<span>AdI</span></a>
       <nav aria-label="Navigation principale">
         <ul>
+          <li><a href="#produits">Produits</a></li>
           <li><a href="#services">Nos services</a></li>
           <li><a href="#a-propos">À propos</a></li>
           <li><a href="#contact">Contact</a></li>
@@ -299,8 +383,21 @@
         <h1>Des produits de qualité, choisis pour vous.</h1>
         <p>Découvrez une sélection soignée à prix justes, avec un service simple, rapide et proche de vous.</p>
         <div class="actions">
-          <a href="#services" class="btn btn-primary">Découvrir la boutique</a>
+          <a href="#produits" class="btn btn-primary">Découvrir la boutique</a>
           <a href="#contact" class="btn btn-secondary">Nous contacter</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Produits (table Supabase « produits ») -->
+    <section id="produits" class="produits">
+      <div class="container">
+        <div class="section-title">
+          <h2>Nos produits</h2>
+          <p>Une sélection mise à jour régulièrement.</p>
+        </div>
+        <div class="grid" id="liste-produits" aria-live="polite">
+          <p class="etat">Chargement des produits…</p>
         </div>
       </div>
     </section>
@@ -365,7 +462,20 @@
             <li><strong>Téléphone</strong>+00 00 000 00 00</li>
             <li><strong>Adresse</strong>Votre ville, votre pays</li>
           </ul>
-          <a href="mailto:contact@dukaadi.com" class="btn btn-primary">Envoyer un message</a>
+          <!-- Formulaire (table Supabase « messages_contact ») -->
+          <form class="form" id="form-contact" novalidate>
+            <label>Nom
+              <input type="text" name="nom" required maxlength="100" autocomplete="name">
+            </label>
+            <label>E-mail
+              <input type="email" name="email" required maxlength="254" autocomplete="email">
+            </label>
+            <label>Message
+              <textarea name="message" required maxlength="2000"></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">Envoyer le message</button>
+            <p class="form-statut" id="form-statut" role="status"></p>
+          </form>
         </div>
       </div>
     </section>
@@ -380,6 +490,155 @@
 
   <script>
     document.getElementById("annee").textContent = new Date().getFullYear();
+  </script>
+
+  <script type="module">
+    // =================================================================
+    // CONFIGURATION SUPABASE — c'est ici qu'on colle l'URL et la clé.
+    // Supabase > Project Settings > API Keys (clé « publishable »,
+    // qui commence par sb_publishable_). Elle peut être publique :
+    // ce sont les GRANT et les politiques RLS qui protègent les données.
+    // Ne mets JAMAIS ici la clé « secret » ni la clé service_role.
+    // =================================================================
+    const SUPABASE_URL = "https://ttkiejznsnyibcfhdtos.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_chq5fZ6_Of-_xS1J9KNh2Q_CwfTs-s0";
+    // =================================================================
+
+    const listeProduits = document.getElementById("liste-produits");
+    const form = document.getElementById("form-contact");
+    const statut = document.getElementById("form-statut");
+
+    function afficherEtat(texte) {
+      listeProduits.replaceChildren();
+      const p = document.createElement("p");
+      p.className = "etat";
+      p.textContent = texte;
+      listeProduits.append(p);
+    }
+
+    function afficherStatut(texte, type) {
+      statut.textContent = texte;
+      statut.className = "form-statut " + (type || "");
+    }
+
+    const configOk = SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_");
+
+    let supabase = null;
+    if (configOk) {
+      try {
+        const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+        supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // ---- Produits -----------------------------------------------------
+    async function chargerProduits() {
+      if (!configOk) return afficherEtat("Configuration Supabase manquante : colle ta clé publishable dans index.html.");
+      if (!supabase) return afficherEtat("Impossible de charger la bibliothèque Supabase (connexion Internet ?).");
+
+      const { data, error } = await supabase
+        .from("produits")
+        .select("id, nom, description, prix, devise, image_url")
+        .order("ordre", { ascending: true })
+        .limit(24);
+
+      if (error) {
+        console.error(error);
+        return afficherEtat("Les produits n'ont pas pu être chargés. Réessaie plus tard.");
+      }
+      if (!data.length) return afficherEtat("Aucun produit pour le moment. Revenez bientôt !");
+
+      listeProduits.replaceChildren(...data.map(creerCarteProduit));
+    }
+
+    // Franc CFA (XOF) : pas de centimes, affiché « 15 000 FCFA ».
+    // Les autres devises gardent le format standard (ex. « 25,00 € »).
+    function formaterPrix(prix, devise = "XOF") {
+      if (devise === "XOF") {
+        return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(prix) + " FCFA";
+      }
+      return new Intl.NumberFormat("fr-FR", { style: "currency", currency: devise }).format(prix);
+    }
+
+    function creerCarteProduit(produit) {
+      const carte = document.createElement("article");
+      carte.className = "produit";
+
+      if (produit.image_url) {
+        const img = document.createElement("img");
+        img.src = produit.image_url;
+        img.alt = produit.nom;
+        img.loading = "lazy";
+        carte.append(img);
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "placeholder";
+        ph.setAttribute("aria-hidden", "true");
+        ph.textContent = "🛍️";
+        carte.append(ph);
+      }
+
+      const infos = document.createElement("div");
+      infos.className = "infos";
+
+      const titre = document.createElement("h3");
+      titre.textContent = produit.nom;
+      infos.append(titre);
+
+      if (produit.description) {
+        const desc = document.createElement("p");
+        desc.textContent = produit.description;
+        infos.append(desc);
+      }
+
+      const prix = document.createElement("span");
+      prix.className = "prix";
+      prix.textContent = formaterPrix(produit.prix, produit.devise);
+      infos.append(prix);
+
+      carte.append(infos);
+      return carte;
+    }
+
+    // ---- Formulaire de contact ---------------------------------------
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const donnees = {
+        nom: form.nom.value.trim(),
+        email: form.email.value.trim(),
+        message: form.message.value.trim(),
+      };
+
+      if (!donnees.nom || !donnees.email || !donnees.message) {
+        return afficherStatut("Merci de remplir tous les champs.", "erreur");
+      }
+      if (!form.email.checkValidity()) {
+        return afficherStatut("Adresse e-mail invalide.", "erreur");
+      }
+      if (!supabase) {
+        return afficherStatut("Envoi indisponible : configuration Supabase manquante.", "erreur");
+      }
+
+      const bouton = form.querySelector("button");
+      bouton.disabled = true;
+      afficherStatut("Envoi en cours…");
+
+      // Pas de .select() : les visiteurs n'ont pas le droit de relire les messages.
+      const { error } = await supabase.from("messages_contact").insert(donnees);
+
+      bouton.disabled = false;
+      if (error) {
+        console.error(error);
+        return afficherStatut("Le message n'a pas pu être envoyé. Réessaie plus tard.", "erreur");
+      }
+      form.reset();
+      afficherStatut("Merci ! Ton message a bien été envoyé.", "ok");
+    });
+
+    chargerProduits();
   </script>
 </body>
 </html>
