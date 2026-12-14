@@ -1,550 +1,557 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prendre rendez-vous</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
-<style>
-:root{
-  --fond:#FAF7F2; --carte:#FFFFFF; --texte:#1F1A17; --doux:#6B615B;
-  --trait:#E5DDD3; --action:#A23E22; --action-clair:#F7E9E3;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:16px;scroll-padding-bottom:260px}
-body{font-family:'Figtree',system-ui,sans-serif;background:var(--fond);color:var(--texte);line-height:1.5;font-size:16px}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--action);outline-offset:2px}
-[hidden]{display:none!important}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DUKAAdI — Votre boutique</title>
+  <meta name="description" content="DUKAAdI : découvrez nos produits et contactez-nous.">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-alt: #f6f7f9;
+      --text: #1c1f24;
+      --muted: #5f6672;
+      --accent: #0f766e;
+      --accent-dark: #0b5953;
+      --border: #e4e7ec;
+      --radius: 12px;
+      --max: 1100px;
+    }
 
-.page{max-width:1080px;margin:0 auto;padding:0 20px}
-header{padding:40px 0 32px;border-bottom:1px solid var(--trait)}
-h1{font-size:clamp(2rem,8vw,3.25rem);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:16px 0 12px}
-h2{font-size:1.5rem;font-weight:800;letter-spacing:-.01em;line-height:1.2;margin-bottom:8px}
-h3{font-size:1.05rem;font-weight:600}
-.accroche{font-size:1.125rem;max-width:34ch}
-.quartier{color:var(--doux);margin-top:6px}
-.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;border:1px solid var(--trait);background:var(--carte);font-size:.9rem;font-weight:600}
-.badge::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--doux)}
-.badge.ouvert{border-color:var(--action);color:var(--action)}
-.badge.ouvert::before{background:var(--action)}
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-section{padding:40px 0;border-bottom:1px solid var(--trait)}
-.etape{color:var(--action);font-weight:600;font-size:.9rem;margin-bottom:4px}
-.aide{color:var(--doux);margin-bottom:20px}
+    html { scroll-behavior: smooth; }
 
-.services{display:grid;gap:12px}
-.service{display:grid;grid-template-columns:1fr auto;gap:2px 16px;text-align:left;background:var(--carte);border:2px solid var(--trait);border-radius:14px;padding:16px 18px}
-.service .prix{font-weight:800;white-space:nowrap}
-.service .duree{color:var(--doux);font-size:.95rem}
-.service .choix{justify-self:end;font-size:.85rem;font-weight:600;color:var(--action)}
-.service[aria-pressed="true"]{border-color:var(--action);background:var(--action-clair)}
-.total{margin-top:16px;font-weight:600}
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
 
-.jours{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.jour,.creneau{background:var(--carte);border:1px solid var(--trait);border-radius:12px;min-height:48px}
-.jour{padding:8px 2px;line-height:1.2}
-.jour small{display:block;font-size:.8rem}
-.jour b{display:block;font-size:1.25rem}
-.creneaux{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.jour[aria-pressed="true"],.creneau[aria-pressed="true"]{background:var(--action);border-color:var(--action);color:#fff}
-.jour:disabled,.creneau:disabled{background:transparent;color:#A89F98;border-style:dashed;cursor:not-allowed}
-.sous-titre{margin-top:28px}
-.message{color:var(--doux);margin-top:12px}
+    a { color: inherit; text-decoration: none; }
 
-label{display:block;font-weight:600;margin:16px 0 6px}
-label span{font-weight:400;color:var(--doux)}
-input,textarea{width:100%;background:var(--carte);border:1px solid #CFC5BA;border-radius:10px;padding:13px 14px}
-textarea{resize:vertical;min-height:90px}
+    .container {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
 
-/* Récapitulatif : barre en bas sur téléphone */
-.recap{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--carte);border-top:1px solid var(--trait);padding:12px 20px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(31,26,23,.08);max-height:70vh;overflow:auto}
-.recap h2{display:none}
-.recap dl{display:flex;flex-wrap:wrap;column-gap:14px;font-size:.9rem;margin-bottom:8px}
-.recap dl div{display:flex;gap:4px;min-width:0}
-.recap dl div:first-child{width:100%}
-.recap dt{color:var(--doux)}
-.recap dt::after{content:" :"}
-.recap dd{font-weight:600}
-.recap dl div:first-child dd{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.btn{display:block;width:100%;border-radius:12px;padding:14px;font-weight:800;border:2px solid var(--action)}
-.btn-plein{background:var(--action);color:#fff}
-.btn-contour{background:transparent;color:var(--action);margin-top:8px}
-.note{font-size:.8rem;color:var(--doux);text-align:center;margin-top:6px}
-.erreur{color:var(--action);font-weight:600;font-size:.9rem;margin-bottom:8px}
+    /* En-tête */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
 
-.comment ol{list-style:none;display:grid;gap:24px;margin-top:20px;counter-reset:n}
-.comment li{counter-increment:n}
-.comment li::before{content:counter(n);display:block;font-size:2rem;font-weight:800;color:var(--action);line-height:1.1;margin-bottom:6px}
-footer{padding:40px 0 48px}
-footer a{color:var(--action);font-weight:600}
-.horaires{max-width:340px;margin-top:20px;border-collapse:collapse;width:100%}
-.horaires th{text-align:left;font-weight:400;padding:4px 0}
-.horaires td{text-align:right;padding:4px 0}
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
 
-@media (min-width:600px){
-  .services{grid-template-columns:1fr 1fr}
-  .jours{grid-template-columns:repeat(7,1fr)}
-  .creneaux{grid-template-columns:repeat(6,1fr)}
-  .comment ol{grid-template-columns:repeat(3,1fr)}
-}
-/* Ordinateur : récapitulatif en colonne à droite */
-@media (min-width:920px){
-  html{scroll-padding-bottom:0}
-  body{padding-bottom:0!important}
-  .grille{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:48px;align-items:start}
-  .recap{position:sticky;top:24px;margin-top:40px;border:1px solid var(--trait);border-radius:16px;padding:24px;box-shadow:none;max-height:calc(100vh - 48px)}
-  .recap h2{display:block;font-size:1.25rem;margin-bottom:16px}
-  .recap dl{display:block;font-size:1rem}
-  .recap dl div{justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--trait)}
-  .recap dt::after{content:""}
-  .recap dd{text-align:right}
-  .recap dl div:first-child dd{white-space:normal}
-  .creneaux{grid-template-columns:repeat(5,1fr)}
-}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .logo span { color: var(--accent); }
+
+    .nav ul {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav ul a {
+      color: var(--muted);
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav ul a:hover { color: var(--accent); }
+
+    /* Boutons */
+    .btn {
+      display: inline-block;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-weight: 600;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Bannière */
+    .hero {
+      padding: 110px 0 100px;
+      text-align: center;
+      background: linear-gradient(180deg, var(--bg-alt) 0%, var(--bg) 100%);
+    }
+
+    .hero .tag {
+      display: inline-block;
+      margin-bottom: 20px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #e6f3f2;
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      line-height: 1.15;
+      max-width: 780px;
+      margin: 0 auto 20px;
+    }
+
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 36px;
+    }
+
+    .hero .actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Sections */
+    section { padding: 90px 0; }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .section-title h2 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .section-title p { color: var(--muted); }
+
+    /* Grille des produits */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 24px;
+    }
+
+    /* À propos */
+    .about { background: var(--bg-alt); }
+
+    .about-inner {
+      max-width: 720px;
+      text-align: center;
+    }
+
+    .about h2 { font-size: 2rem; margin-bottom: 18px; }
+
+    .about p { color: var(--muted); margin-bottom: 16px; }
+
+    /* Contact */
+    .contact-box {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 50px 40px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .contact-list {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin: 30px 0 34px;
+      list-style: none;
+    }
+
+    .contact-list li { color: var(--muted); }
+
+    .contact-list a { color: var(--accent); font-weight: 500; }
+
+    .contact-list a:hover { text-decoration: underline; }
+
+    .contact-list strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    /* Produits (chargés depuis Supabase) */
+    .produits { background: var(--bg); }
+
+    .produit {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .produit img,
+    .produit .placeholder {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--bg-alt);
+    }
+
+    /* Photo affichée en entier, sans être rognée, sur fond blanc */
+    .produit img {
+      object-fit: contain;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .produit .placeholder {
+      display: grid;
+      place-items: center;
+      font-size: 2.5rem;
+    }
+
+    .produit .infos { padding: 20px 22px 24px; }
+
+    .produit h3 { font-size: 1.1rem; margin-bottom: 6px; }
+
+    .produit p { color: var(--muted); font-size: 0.95rem; margin-bottom: 12px; }
+
+    .produit .prix { font-weight: 700; color: var(--accent); }
+
+    .etat {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 30px 0;
+    }
+
+    /* Formulaire de contact */
+    .form {
+      display: grid;
+      gap: 16px;
+      text-align: left;
+      margin-top: 30px;
+    }
+
+    .form label {
+      display: grid;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .form input,
+    .form textarea {
+      font: inherit;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .form input:focus,
+    .form textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: transparent;
+    }
+
+    .form textarea { min-height: 140px; resize: vertical; }
+
+    .form button { border: 0; cursor: pointer; font: inherit; font-weight: 600; justify-self: start; }
+
+    .form button:disabled { opacity: 0.6; cursor: wait; }
+
+    .form-statut { min-height: 1.6em; font-weight: 500; }
+    .form-statut.ok { color: var(--accent); }
+    .form-statut.erreur { color: #b42318; }
+
+    /* Pied de page */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    footer .container {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Mobile */
+    @media (max-width: 760px) {
+      .nav ul { display: none; }
+      section { padding: 70px 0; }
+      .hero { padding: 80px 0 70px; }
+    }
+  </style>
 </head>
 <body>
 
-<div class="page">
   <header>
-    <p class="badge" id="badge"></p>
-    <h1 id="nom"></h1>
-    <p class="accroche" id="accroche"></p>
-    <p class="quartier" id="quartier"></p>
+    <div class="container nav">
+      <a href="#" class="logo">DUKA<span>AdI</span></a>
+      <nav aria-label="Navigation principale">
+        <ul>
+          <li><a href="#produits">Produits</a></li>
+          <li><a href="#a-propos">À propos</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
   </header>
 
-  <noscript><p>Activez JavaScript pour réserver.</p></noscript>
+  <main>
+    <!-- Bannière + slogan -->
+    <section class="hero">
+      <div class="container">
+        <h1>Découvrez les produits DUKAAdI.</h1>
+        <p>Parcourez notre sélection et contactez-nous pour toute question ou commande.</p>
+        <div class="actions">
+          <a href="#produits" class="btn btn-primary">Découvrir la boutique</a>
+          <a href="#contact" class="btn btn-secondary">Nous contacter</a>
+        </div>
+      </div>
+    </section>
 
-  <div class="grille">
-    <main>
-      <section id="etape1">
-        <p class="etape">Étape 1</p>
-        <h2>Les services</h2>
-        <p class="aide">Vous pouvez en choisir plusieurs.</p>
-        <div class="services" id="services"></div>
-        <p class="total" id="total" aria-live="polite"></p>
-      </section>
+    <!-- Produits (table Supabase « produits ») -->
+    <section id="produits" class="produits">
+      <div class="container">
+        <div class="section-title">
+          <h2>Nos produits</h2>
+          <p>Découvrez notre sélection.</p>
+        </div>
+        <div class="grid" id="liste-produits" aria-live="polite">
+          <p class="etat">Chargement des produits…</p>
+        </div>
+      </div>
+    </section>
 
-      <section id="etape2">
-        <p class="etape">Étape 2</p>
-        <h2>Le jour et l'heure</h2>
-        <p class="aide">Les 14 prochains jours.</p>
-        <div class="jours" id="jours"></div>
-        <h3 class="sous-titre">Heure de début</h3>
-        <p class="message" id="messageCreneaux" aria-live="polite"></p>
-        <div class="creneaux" id="creneaux"></div>
-      </section>
+    <!-- À propos -->
+    <section id="a-propos" class="about">
+      <div class="container about-inner">
+        <h2>À propos de nous</h2>
+        <p>DUKAAdI vous présente ses produits sur cette page. Pour une question sur un article ou pour passer commande, contactez-nous.</p>
+      </div>
+    </section>
 
-      <section id="etape3">
-        <p class="etape">Étape 3</p>
-        <h2>Tes coordonnées</h2>
-        <label for="client">Nom</label>
-        <input id="client" autocomplete="name">
-        <label for="tel">Téléphone</label>
-        <input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="77 123 45 67">
-        <label for="remarque">Remarque <span>(facultatif)</span></label>
-        <textarea id="remarque" maxlength="300"></textarea>
-      </section>
-    </main>
-
-    <aside class="recap" id="recap" aria-label="Récapitulatif">
-      <h2>Votre rendez-vous</h2>
-      <dl>
-        <div><dt>Services</dt><dd id="rServices"></dd></div>
-        <div><dt>Date</dt><dd id="rDate"></dd></div>
-        <div><dt>Heure</dt><dd id="rHeure"></dd></div>
-        <div><dt>Durée</dt><dd id="rDuree"></dd></div>
-        <div><dt>Prix</dt><dd id="rPrix"></dd></div>
-      </dl>
-      <p class="erreur" id="erreur" role="alert" hidden></p>
-      <button type="button" class="btn btn-plein" id="reserver">Réserver sur WhatsApp</button>
-      <p class="note">Le salon vous confirme le rendez-vous sur WhatsApp.</p>
-      <button type="button" class="btn btn-contour" id="agenda" hidden>Ajouter à mon agenda</button>
-    </aside>
-  </div>
-
-  <section class="comment">
-    <h2>Comment ça marche</h2>
-    <ol>
-      <li><h3>Choisissez</h3><p>Les services, puis le jour et l'heure qui vous arrangent.</p></li>
-      <li><h3>Envoyez</h3><p>WhatsApp s'ouvre avec votre demande déjà écrite. Appuyez sur envoyer.</p></li>
-      <li><h3>Attendez la confirmation</h3><p>Le salon vous répond sur WhatsApp. Le rendez-vous est alors réservé.</p></li>
-    </ol>
-  </section>
+    <!-- Contact -->
+    <section id="contact">
+      <div class="container">
+        <div class="contact-box">
+          <h2>Contactez-nous</h2>
+          <p style="color: var(--muted); margin-top: 10px;">Une question ou une commande ? Écrivez-nous avec le formulaire ci-dessous.</p>
+          <ul class="contact-list">
+            <li><strong>Téléphone</strong><a href="tel:+221775417379">+221 77 541 73 79</a></li>
+            <li><strong>E-mail</strong><a href="mailto:commercial@orfi.sn">commercial@orfi.sn</a></li>
+            <li><strong>Adresse</strong>Yoff Virage n° 125<br>Dakar, Sénégal</li>
+          </ul>
+          <!-- Formulaire (table Supabase « messages_contact ») -->
+          <form class="form" id="form-contact" novalidate>
+            <label>Nom
+              <input type="text" name="nom" required maxlength="100" autocomplete="name">
+            </label>
+            <label>E-mail
+              <input type="email" name="email" required maxlength="254" autocomplete="email">
+            </label>
+            <label>Message
+              <textarea name="message" required maxlength="2000"></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">Envoyer le message</button>
+            <p class="form-statut" id="form-statut" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <footer>
-    <h2 id="piedNom"></h2>
-    <p>WhatsApp et téléphone : <a id="piedTel"></a></p>
-    <table class="horaires"><tbody id="horaires"></tbody></table>
+    <div class="container">
+      <span>© <span id="annee">2026</span> DUKAAdI. Tous droits réservés.</span>
+    </div>
   </footer>
-</div>
 
-<script>
-/* =====================================================================
-   CONFIG : LE COMMERÇANT MODIFIE UNIQUEMENT CE BLOC
-   Gardez les guillemets et les virgules.
-   ===================================================================== */
-const CONFIG = {
-  // Identité (VALEURS D'EXEMPLE : à remplacer)
-  nom: "Salon Awa",
-  accroche: "Tresses, coiffure et soins pour femmes et enfants.",
-  quartier: "Yoff, Dakar",
+  <script>
+    document.getElementById("annee").textContent = new Date().getFullYear();
+  </script>
 
-  // Numéro WhatsApp : indicatif 221 puis le numéro, sans "+" ni espaces
-  whatsapp: "221775417379",
+  <script type="module">
+    // =================================================================
+    // CONFIGURATION SUPABASE — c'est ici qu'on colle l'URL et la clé.
+    // Supabase > Project Settings > API Keys (clé « publishable »,
+    // qui commence par sb_publishable_). Elle peut être publique :
+    // ce sont les GRANT et les politiques RLS qui protègent les données.
+    // Ne mets JAMAIS ici la clé « secret » ni la clé service_role.
+    // =================================================================
+    const SUPABASE_URL = "https://ttkiejznsnyibcfhdtos.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_chq5fZ6_Of-_xS1J9KNh2Q_CwfTs-s0";
+    // =================================================================
 
-  // Horaires de chaque jour, au format "HH:MM". Jour fermé : null
-  horaires: {
-    lundi:    null,
-    mardi:    { ouvre: "09:00", ferme: "19:00" },
-    mercredi: { ouvre: "09:00", ferme: "19:00" },
-    jeudi:    { ouvre: "09:00", ferme: "19:00" },
-    vendredi: { ouvre: "15:00", ferme: "20:00" },
-    samedi:   { ouvre: "09:00", ferme: "20:00" },
-    dimanche: { ouvre: "10:00", ferme: "17:00" }
-  },
+    const listeProduits = document.getElementById("liste-produits");
+    const form = document.getElementById("form-contact");
+    const statut = document.getElementById("form-statut");
 
-  // Écart entre deux heures de début proposées, en minutes
-  dureeCreneau: 30,
-
-  // Services : duree en minutes, prix en FCFA (VALEURS D'EXEMPLE)
-  services: [
-    { nom: "Tresses",             duree: 180, prix: 15000 },
-    { nom: "Tissage",             duree: 120, prix: 10000 },
-    { nom: "Brushing",            duree: 60,  prix: 5000 },
-    { nom: "Soin des cheveux",    duree: 45,  prix: 7000 },
-    { nom: "Coiffure enfant",     duree: 90,  prix: 6000 },
-    { nom: "Manucure",            duree: 30,  prix: 3000 }
-  ]
-};
-/* ============== FIN DE CONFIG : ne rien modifier en dessous ========== */
-
-const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
-const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
-
-const MOIS_COURTS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
-
-const choix = { services: new Set(), jour: null, heure: null };
-let reservation = null; // dernière demande envoyée
-
-const $ = id => document.getElementById(id);
-
-function el(tag, classe, texte) {
-  const e = document.createElement(tag);
-  if (classe) e.className = classe;
-  if (texte !== undefined) e.textContent = texte;
-  return e;
-}
-
-/* ---------- Dates ----------
-   Dakar est à l'heure UTC toute l'année. On utilise donc les fonctions UTC :
-   l'heure affichée est celle du salon, même si le client est à l'étranger. */
-const maintenant = () => new Date();
-const minutesDe = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
-const minutesActuelles = () => maintenant().getUTCHours() * 60 + maintenant().getUTCMinutes();
-
-function jourPlus(n) {
-  const d = maintenant();
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + n));
-}
-const horairesDu = date => CONFIG.horaires[JOURS[date.getUTCDay()]];
-const cleDe = date => date.toISOString().slice(0, 10);
-
-function dateLongue(date) {
-  const n = date.getUTCDate();
-  return `${JOURS[date.getUTCDay()]} ${n === 1 ? "1er" : n} ${MOIS[date.getUTCMonth()]}`;
-}
-const heureTexte = min => `${Math.floor(min / 60)}h${String(min % 60).padStart(2, "0")}`;
-
-function dureeTexte(min) {
-  const h = Math.floor(min / 60), m = min % 60;
-  if (!h) return `${m} min`;
-  return m ? `${h} h ${String(m).padStart(2, "0")}` : `${h} h`;
-}
-const prixTexte = p => `${p.toLocaleString("fr-FR")} FCFA`;
-
-/* ---------- Calculs ---------- */
-function selection() {
-  const liste = CONFIG.services.filter((_, i) => choix.services.has(i));
-  return {
-    liste,
-    noms: liste.map(s => s.nom).join(", "),
-    duree: liste.reduce((t, s) => t + s.duree, 0),
-    prix: liste.reduce((t, s) => t + s.prix, 0)
-  };
-}
-
-// Heures de début possibles : le rendez-vous doit finir avant la fermeture
-function creneauxDu(date, duree) {
-  const h = horairesDu(date);
-  if (!h || !duree) return [];
-  const aujourdhui = cleDe(date) === cleDe(jourPlus(0));
-  const liste = [];
-  for (let t = minutesDe(h.ouvre); t + duree <= minutesDe(h.ferme); t += CONFIG.dureeCreneau) {
-    liste.push({ t, passe: aujourdhui && t <= minutesActuelles() });
-  }
-  return liste;
-}
-
-/* ---------- Affichage ---------- */
-function afficherBadge() {
-  const h = horairesDu(jourPlus(0)), t = minutesActuelles();
-  const ouvert = !!h && t >= minutesDe(h.ouvre) && t < minutesDe(h.ferme);
-  $("badge").textContent = ouvert ? "Ouvert" : "Fermé";
-  $("badge").classList.toggle("ouvert", ouvert);
-}
-
-// Les boutons des services sont créés une seule fois (le focus clavier reste en place)
-function creerServices() {
-  CONFIG.services.forEach((s, i) => {
-    const b = el("button", "service");
-    b.type = "button";
-    b.setAttribute("aria-pressed", "false");
-    const marque = el("span", "choix", "Choisir");
-    b.append(el("h3", "", s.nom), el("span", "prix", prixTexte(s.prix)),
-             el("span", "duree", dureeTexte(s.duree)), marque);
-    b.addEventListener("click", () => {
-      const actif = !choix.services.has(i);
-      actif ? choix.services.add(i) : choix.services.delete(i);
-      b.setAttribute("aria-pressed", String(actif));
-      marque.textContent = actif ? "Choisi" : "Choisir";
-      actualiser();
-    });
-    $("services").append(b);
-  });
-}
-
-function afficherJours() {
-  $("jours").replaceChildren();
-  for (let i = 0; i < 14; i++) {
-    const date = jourPlus(i), cle = cleDe(date);
-    const b = el("button", "jour");
-    b.type = "button";
-    b.disabled = !horairesDu(date);
-    b.setAttribute("aria-pressed", String(choix.jour === cle));
-    b.setAttribute("aria-label", dateLongue(date) + (b.disabled ? ", fermé" : ""));
-    b.append(el("small", "", i === 0 ? "Auj." : JOURS[date.getUTCDay()].slice(0, 3) + "."),
-             el("b", "", date.getUTCDate()),
-             el("small", "", b.disabled ? "Fermé" : MOIS_COURTS[date.getUTCMonth()]));
-    b.addEventListener("click", () => {
-      choix.jour = cle;
-      choix.heure = null;
-      actualiser();
-      $("jours").children[i].focus({ preventScroll: true });
-    });
-    $("jours").append(b);
-  }
-}
-
-function afficherCreneaux() {
-  const zone = $("creneaux"), msg = $("messageCreneaux");
-  const { duree } = selection();
-  zone.replaceChildren();
-  let texte = "";
-
-  if (!duree) texte = "Choisissez d'abord au moins un service.";
-  else if (!choix.jour) texte = "Choisissez un jour.";
-
-  const liste = texte ? [] : creneauxDu(new Date(choix.jour), duree);
-
-  // L'heure choisie n'est plus possible (durée modifiée ou heure passée)
-  if (!liste.some(c => c.t === choix.heure && !c.passe)) choix.heure = null;
-
-  if (!texte && !liste.some(c => !c.passe)) {
-    texte = `Plus de place ce jour-là pour ${dureeTexte(duree)}. Choisissez un autre jour ou moins de services.`;
-  }
-
-  liste.forEach(c => {
-    const b = el("button", "creneau", heureTexte(c.t));
-    b.type = "button";
-    b.disabled = c.passe;
-    b.setAttribute("aria-pressed", String(choix.heure === c.t));
-    b.addEventListener("click", () => {
-      choix.heure = c.t;
-      actualiser();
-      [...zone.children].find(x => x.textContent === heureTexte(c.t))?.focus({ preventScroll: true });
-    });
-    zone.append(b);
-  });
-  msg.textContent = texte;
-  msg.hidden = !texte;
-}
-
-function afficherRecap() {
-  const s = selection();
-  $("total").textContent = s.duree ? `Total : ${dureeTexte(s.duree)}, ${prixTexte(s.prix)}` : "";
-  $("rServices").textContent = s.noms || "à choisir";
-  $("rDate").textContent = choix.jour ? dateLongue(new Date(choix.jour)) : "à choisir";
-  $("rHeure").textContent = choix.heure !== null ? heureTexte(choix.heure) : "à choisir";
-  $("rDuree").textContent = s.duree ? dureeTexte(s.duree) : "0 min";
-  $("rPrix").textContent = prixTexte(s.prix);
-}
-
-// Si la demande change après l'envoi, le fichier agenda n'est plus valable
-function oublierEnvoi() {
-  reservation = null;
-  $("agenda").hidden = true;
-  $("erreur").hidden = true;
-}
-
-function actualiser() {
-  oublierEnvoi();
-  afficherJours();
-  afficherCreneaux();
-  afficherRecap();
-}
-
-/* ---------- Envoi sur WhatsApp ---------- */
-function signaler(texte, cible) {
-  $("erreur").textContent = texte;
-  $("erreur").hidden = false;
-  $(cible).scrollIntoView({ block: "start" });
-  if (cible === "client" || cible === "tel") $(cible).focus({ preventScroll: true });
-}
-
-function nouveauNumero() {
-  const hasard = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, "0");
-  return `RDV-${choix.jour.slice(5).replace("-", "")}-${hasard}`;
-}
-
-function reserver() {
-  const s = selection();
-  const nom = $("client").value.trim();
-  const tel = $("tel").value.trim();
-  const remarque = $("remarque").value.trim();
-
-  if (!s.duree) return signaler("Choisissez au moins un service.", "etape1");
-  if (!choix.jour || choix.heure === null) return signaler("Choisissez un jour et une heure.", "etape2");
-  // La page a pu rester ouverte : on revérifie que l'heure n'est pas passée
-  if (!creneauxDu(new Date(choix.jour), s.duree).some(c => c.t === choix.heure && !c.passe)) {
-    actualiser();
-    return signaler("Cette heure n'est plus disponible. Choisissez-en une autre.", "etape2");
-  }
-  if (!nom) return signaler("Indiquez votre nom.", "client");
-  if (tel.replace(/\D/g, "").length < 9) return signaler("Indiquez un numéro de téléphone valide.", "tel");
-
-  $("erreur").hidden = true;
-  reservation = {
-    numero: reservation ? reservation.numero : nouveauNumero(),
-    jour: choix.jour, heure: choix.heure,
-    noms: s.noms, duree: s.duree, prix: s.prix
-  };
-
-  const message = [
-    `Bonjour ${CONFIG.nom}, je souhaite réserver.`,
-    "",
-    `Réservation n° ${reservation.numero}`,
-    `Services : ${s.noms}`,
-    `Date : ${dateLongue(new Date(choix.jour))} à ${heureTexte(choix.heure)}`,
-    `Durée : ${dureeTexte(s.duree)}`,
-    `Prix : ${prixTexte(s.prix)}`,
-    `Nom : ${nom}`,
-    `Téléphone : ${tel}`,
-    ...(remarque ? [`Remarque : ${remarque}`] : [])
-  ].join("\n");
-
-  const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(message)}`;
-  const fenetre = window.open(url, "_blank");
-  if (fenetre) fenetre.opener = null;
-  else window.location.href = url; // fenêtre bloquée : on ouvre dans la page
-  $("agenda").hidden = false;
-}
-
-/* ---------- Fichier agenda (.ics) ---------- */
-function telechargerAgenda() {
-  if (!reservation) return;
-  const r = reservation;
-  const debut = new Date(new Date(r.jour).getTime() + r.heure * 60000);
-  const fin = new Date(debut.getTime() + r.duree * 60000);
-  const format = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  const propre = t => t.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n");
-
-  // La norme limite chaque ligne à 75 octets : on replie les lignes longues
-  const replier = ligne => {
-    const enc = new TextEncoder();
-    let sortie = "", taille = 0;
-    for (const car of ligne) {
-      const n = enc.encode(car).length;
-      if (taille + n > 75) { sortie += "\r\n "; taille = 1; }
-      sortie += car; taille += n;
+    function afficherEtat(texte) {
+      listeProduits.replaceChildren();
+      const p = document.createElement("p");
+      p.className = "etat";
+      p.textContent = texte;
+      listeProduits.append(p);
     }
-    return sortie;
-  };
 
-  const lignes = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Reservation//FR", "BEGIN:VEVENT",
-    `UID:${r.numero}@${CONFIG.whatsapp}`,
-    `DTSTAMP:${format(maintenant())}`,
-    `DTSTART:${format(debut)}`,
-    `DTEND:${format(fin)}`,
-    `SUMMARY:${propre(`${CONFIG.nom} : ${r.noms}`)}`,
-    `LOCATION:${propre(CONFIG.quartier)}`,
-    `DESCRIPTION:${propre(`Réservation n° ${r.numero}\nPrix : ${prixTexte(r.prix)}\nÀ confirmer par le salon sur WhatsApp.`)}`,
-    "STATUS:TENTATIVE",
-    "BEGIN:VALARM", "TRIGGER:-PT2H", "ACTION:DISPLAY", "DESCRIPTION:Rendez-vous dans 2 heures", "END:VALARM",
-    "END:VEVENT", "END:VCALENDAR"
-  ];
+    function afficherStatut(texte, type) {
+      statut.textContent = texte;
+      statut.className = "form-statut " + (type || "");
+    }
 
-  const fichier = new Blob([lignes.map(replier).join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
-  const lien = el("a");
-  lien.href = URL.createObjectURL(fichier);
-  lien.download = `rendez-vous-${r.numero}.ics`;
-  document.body.append(lien);
-  lien.click();
-  lien.remove();
-  setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
-}
+    const configOk = SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_");
 
-/* ---------- Démarrage ---------- */
-function demarrer() {
-  document.title = `${CONFIG.nom} : prendre rendez-vous`;
-  $("nom").textContent = $("piedNom").textContent = CONFIG.nom;
-  $("accroche").textContent = CONFIG.accroche;
-  $("quartier").textContent = CONFIG.quartier;
+    let supabase = null;
+    if (configOk) {
+      try {
+        const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+        supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      } catch (e) {
+        console.error(e);
+      }
+    }
 
-  const n = CONFIG.whatsapp;
-  $("piedTel").textContent = `+${n.slice(0, 3)} ${n.slice(3).replace(/(\d{2})(\d{3})(\d{2})(\d{2})/, "$1 $2 $3 $4")}`;
-  $("piedTel").href = `tel:+${n}`;
+    // ---- Produits -----------------------------------------------------
+    async function chargerProduits() {
+      if (!configOk) return afficherEtat("Configuration Supabase manquante : colle ta clé publishable dans index.html.");
+      if (!supabase) return afficherEtat("Impossible de charger la bibliothèque Supabase (connexion Internet ?).");
 
-  [1, 2, 3, 4, 5, 6, 0].forEach(i => {
-    const h = CONFIG.horaires[JOURS[i]];
-    const ligne = el("tr");
-    const jour = el("th", "", JOURS[i][0].toUpperCase() + JOURS[i].slice(1));
-    jour.scope = "row";
-    ligne.append(jour, el("td", "", h ? `${heureTexte(minutesDe(h.ouvre))} à ${heureTexte(minutesDe(h.ferme))}` : "Fermé"));
-    $("horaires").append(ligne);
-  });
+      const { data, error } = await supabase
+        .from("produits")
+        .select("id, nom, description, prix, devise, image_url")
+        .order("ordre", { ascending: true })
+        .limit(24);
 
-  creerServices();
-  actualiser();
-  afficherBadge();
+      if (error) {
+        console.error(error);
+        return afficherEtat("Les produits n'ont pas pu être chargés. Réessaie plus tard.");
+      }
+      if (!data.length) return afficherEtat("Aucun produit pour le moment. Revenez bientôt !");
 
-  $("reserver").addEventListener("click", reserver);
-  $("agenda").addEventListener("click", telechargerAgenda);
-  ["client", "tel", "remarque"].forEach(id => $(id).addEventListener("input", () => {
-    $("erreur").hidden = true;
-    $("agenda").hidden = true;
-  }));
+      listeProduits.replaceChildren(...data.map(creerCarteProduit));
+    }
 
-  // Sur téléphone, on réserve sous la page la place prise par la barre du bas
-  new ResizeObserver(() => {
-    document.body.style.paddingBottom = $("recap").offsetHeight + "px";
-  }).observe($("recap"));
+    // Franc CFA (XOF) : pas de centimes, affiché « 15 000 FCFA ».
+    // Les autres devises gardent le format standard (ex. « 25,00 € »).
+    function formaterPrix(prix, devise = "XOF") {
+      if (devise === "XOF") {
+        return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(prix) + " FCFA";
+      }
+      return new Intl.NumberFormat("fr-FR", { style: "currency", currency: devise }).format(prix);
+    }
 
-  // Toutes les minutes : badge, jour et heures passées restent à jour
-  setInterval(() => {
-    afficherBadge();
-    if (choix.jour && choix.jour < cleDe(jourPlus(0))) choix.jour = choix.heure = null;
-    if (!reservation) { afficherJours(); afficherCreneaux(); afficherRecap(); }
-  }, 60000);
-}
+    function creerCarteProduit(produit) {
+      const carte = document.createElement("article");
+      carte.className = "produit";
 
-demarrer();
-</script>
+      if (produit.image_url) {
+        const img = document.createElement("img");
+        img.src = produit.image_url;
+        img.alt = produit.nom;
+        img.loading = "lazy";
+        carte.append(img);
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "placeholder";
+        ph.setAttribute("aria-hidden", "true");
+        ph.textContent = "🛍️";
+        carte.append(ph);
+      }
+
+      const infos = document.createElement("div");
+      infos.className = "infos";
+
+      const titre = document.createElement("h3");
+      titre.textContent = produit.nom;
+      infos.append(titre);
+
+      if (produit.description) {
+        const desc = document.createElement("p");
+        desc.textContent = produit.description;
+        infos.append(desc);
+      }
+
+      const prix = document.createElement("span");
+      prix.className = "prix";
+      prix.textContent = formaterPrix(produit.prix, produit.devise);
+      infos.append(prix);
+
+      carte.append(infos);
+      return carte;
+    }
+
+    // ---- Formulaire de contact ---------------------------------------
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const donnees = {
+        nom: form.nom.value.trim(),
+        email: form.email.value.trim(),
+        message: form.message.value.trim(),
+      };
+
+      if (!donnees.nom || !donnees.email || !donnees.message) {
+        return afficherStatut("Merci de remplir tous les champs.", "erreur");
+      }
+      if (!form.email.checkValidity()) {
+        return afficherStatut("Adresse e-mail invalide.", "erreur");
+      }
+      if (!supabase) {
+        return afficherStatut("Envoi indisponible : configuration Supabase manquante.", "erreur");
+      }
+
+      const bouton = form.querySelector("button");
+      bouton.disabled = true;
+      afficherStatut("Envoi en cours…");
+
+      // Pas de .select() : les visiteurs n'ont pas le droit de relire les messages.
+      const { error } = await supabase.from("messages_contact").insert(donnees);
+
+      bouton.disabled = false;
+      if (error) {
+        console.error(error);
+        return afficherStatut("Le message n'a pas pu être envoyé. Réessaie plus tard.", "erreur");
+      }
+      form.reset();
+      afficherStatut("Merci ! Ton message a bien été envoyé.", "ok");
+    });
+
+    chargerProduits();
+  </script>
 </body>
 </html>
